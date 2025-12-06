@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematik Görevleri</title>
+    <style>
+        /* Temel sayfa yapısı ve sıfırlama */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Ana oyun konteyneri */
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Geometrik arkaplan deseni */
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 150px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        /* İçerik katmanı */
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Başlık stili */
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Üst bilgi paneli - skor ve süre */
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Zorluk seviyesi göstergesi */
+        .difficulty-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            border-radius: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Soru alanı */
+        .question-area {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            color: #333;
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        /* Bonus soru badge */
+        .bonus-badge {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-top: 10px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* İpucu alanı */
+        .hint-area {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #ffc107;
+            display: none;
+        }
+
+        .hint-area.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cevap giriş alanı */
+        .answer-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        #answerInput {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #answerInput:focus {
+            border-color: #667eea;
+        }
+
+        /* Buton stilleri */
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        #submitBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #submitBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        #submitBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Geri bildirim mesajları */
+        .feedback {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+
+        /* Kontrol paneli */
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+
+        /* Öğretici mod toggle */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle.active {
+            background: #667eea;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle.active .toggle-slider {
+            transform: translateX(30px);
+        }
+
+        /* Açıklama modal */
+        .explanation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .explanation-modal.show {
+            display: flex;
+        }
+
+        .explanation-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .explanation-content h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .close-btn {
+            background: #667eea;
+            color: white;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        /* Oyun sonu ekranı */
+        .game-over {
+            display: none;
+            text-align: center;
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        /* Responsive tasarım */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .question-text {
+                font-size: 1.2em;
+            }
+
+            .info-value {
+                font-size: 1.5em;
+            }
+
+            .answer-area {
+                flex-direction: column;
+            }
+
+            #answerInput {
+                width: 100%;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        /* Animasyonlar */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .animate-correct {
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .animate-incorrect {
+            animation: shake 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="content">
+            <h1>🎯 Matematik Görevleri</h1>
+
+            <!-- Oyun ekranı -->
+            <div id="gameScreen">
+                <div class="info-panel">
+                    <div class="info-box">
+                        <div class="info-label">Puan</div>
+                        <div class="info-value" id="score">0</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Süre</div>
+                        <div class="info-value" id="timer">60</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Doğru</div>
+                        <div class="info-value" id="correct">0</div>
+                    </div>
+                </div>
+
+                <div class="difficulty-indicator" id="difficultyLevel">
+                    Zorluk: Kolay
+                </div>
+
+                <div class="question-area" id="questionArea">
+                    <div class="question-text" id="questionText">
+                        Oyun başlatmak için "Başla" butonuna basın
+                    </div>
+                    <div id="bonusBadge"></div>
+                </div>
+
+                <div class="hint-area" id="hintArea"></div>
+
+                <div class="feedback" id="feedback"></div>
+
+                <div class="answer-area">
+                    <input type="text" id="answerInput" placeholder="Cevabınızı girin..." disabled>
+                    <button id="submitBtn" disabled>Gönder</button>
+                </div>
+
+                <div class="controls">
+                    <button class="control-btn" id="startBtn">🎮 Başla</button>
+                    <button class="control-btn" id="restartBtn" style="display:none;">🔄 Yeniden Başla</button>
+                </div>
+
+                <div class="toggle-container">
+                    <span>Öğretici Mod:</span>
+                    <div class="toggle" id="tutorToggle">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Oyun sonu ekranı -->
+            <div class="game-over" id="gameOver">
+                <h2>🎉 Oyun Bitti!</h2>
+                <div class="final-score" id="finalScore">0</div>
+                <p>Doğru Cevap: <span id="finalCorrect">0</span></p>
+                <p>Yüksek Skor: <span id="highScore">0</span></p>
+                <button class="control-btn" id="playAgainBtn">🎮 Tekrar Oyna</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Açıklama modalı -->
+    <div class="explanation-modal" id="explanationModal">
+        <div class="explanation-content">
+            <h3>📚 Çözüm Açıklaması</h3>
+            <div id="explanationText"></div>
+            <button class="close-btn" id="closeExplanation">Kapat</button>
+        </div>
+    </div>
+
+    <script>
+        // Oyun durumu değişkenleri
+        let score = 0;
+        let timeLeft = 60;
+        let correctAnswers = 0;
+        let currentQuestion = null;
+        let gameActive = false;
+        let timer = null;
+        let bonusTimer = null;
+        let difficulty = 1; // 1: Kolay, 2: Orta, 3: Zor
+        let wrongAttempts = 0;
+        let tutorMode = false;
+        let isBonusQuestion = false;
+
+        // DOM elementleri
+        const elements = {
+            score: document.getElementById('score'),
+            timer: document.getElementById('timer'),
+            correct: document.getElementById('correct'),
+            questionText: document.getElementById('questionText'),
+            answerInput: document.getElementById('answerInput'),
+            submitBtn: document.getElementById('submitBtn'),
+            startBtn: document.getElementById('startBtn'),
+            restartBtn: document.getElementById('restartBtn'),
+            feedback: document.getElementById('feedback'),
+            hintArea: document.getElementById('hintArea'),
+            difficultyLevel: document.getElementById('difficultyLevel'),
+            gameScreen: document.getElementById('gameScreen'),
+            gameOver: document.getElementById('gameOver'),
+            finalScore: document.getElementById('finalScore'),
+            finalCorrect: document.getElementById('finalCorrect'),
+            highScore: document.getElementById('highScore'),
+            playAgainBtn: document.getElementById('playAgainBtn'),
+            tutorToggle: document.getElementById('tutorToggle'),
+            explanationModal: document.getElementById('explanationModal'),
+            explanationText: document.getElementById('explanationText'),
+            closeExplanation: document.getElementById('closeExplanation'),
+            bonusBadge: document.getElementById('bonusBadge')
+        };
+
+        // Matematik soruları üreteci
+        const questionGenerators = {
+            // Doğal sayılar ve işlemler
+            naturalNumbers: (level) => {
+                const max = level === 1 ? 50 : level === 2 ? 200 : 1000;
+                const a = Math.floor(Math.random() * max) + 1;
+                const b = Math.floor(Math.random() * max) + 1;
+                const ops = ['+', '-', '*'];
+                const op = ops[Math.floor(Math.random() * ops.length)];
+                
+                let answer, question;
+                switch(op) {
+                    case '+':
+                        answer = a + b;
+                        question = `${a} + ${b} = ?`;
+                        break;
+                    case '-':
+                        answer = Math.abs(a - b);
+                        question = `${Math.max(a,b)} - ${Math.min(a,b)} = ?`;
+                        break;
+                    case '*':
+                        const smallA = Math.floor(Math.random() * 12) + 1;
+                        const smallB = Math.floor(Math.random() * 12) + 1;
+                        answer = smallA * smallB;
+                        question = `${smallA} × ${smallB} = ?`;
+                        break;
+                }
+                
+                return {
+                    question,
+                    answer,
+                    hint1: `İşlem: ${op === '+' ? 'Toplama' : op === '-' ? 'Çıkarma' : 'Çarpma'}`,
+                    hint2: `Cevap ${Math.floor(answer/10)*10} ile ${Math.floor(answer/10)*10 + 10} arasında`,
+                    explanation: `${question.replace('?', answer)} işleminin sonucu ${answer}'dir.`
+                };
+            },
+
+            // Kesirler
+            fractions: (level) => {
+                const denominators = level === 1 ? [2,3,4,5] : level === 2 ? [2,3,4,5,6,8] : [2,3,4,5,6,7,8,9,10];
+                const d1 = denominators[Math.floor(Math.random() * denominators.length)];
+                const n1 = Math.floor(Math.random() * (d1-1)) + 1;
+                
+                const d2 = denominators[Math.floor(Math.random() * denominators.length)];
+                const n2 = Math.floor(Math.random() * (d2-1)) + 1;
+                
+                // Basit toplama
+                if(d1 === d2) {
+                    const answer = n1 + n2;
+                    return {
+                        question: `${n1}/${d1} + ${n2}/${d2} işleminin payı kaçtır? (Sadeleştirmeden)`,
+                        answer: answer,
+                        hint1: 'Paydalar eşit, payları toplayın',
+                        hint2: `${n1} + ${n2} = ?`,
+                        explanation: `Paydalar eşit olduğunda sadece paylar toplanır: ${n1}+${n2}=${answer}`
+                    };
+                } else {
+                    const lcm = (d1 * d2) / gcd(d1, d2);
+                    return {
+                        question: `${n1}/${d1} ve ${n2}/${d2} kesirlerinin ortak paydası kaçtır?`,
+                        answer: lcm,
+                        hint1: 'En küçük ortak kat bulun',
+                        hint2: `${d1} ve ${d2}'nin EKOK'u`,
+                        explanation: `${d1} ve ${d2}'nin EKOK'u ${lcm}'dir`
+                    };
+                }
+            },
+
+            // Yüzdeler
+            percentages: (level) => {
+                const base = level === 1 ? 100 : level === 2 ? 200 : 500;
+                const number = Math.floor(Math.random() * base) + 50;
+                const percent = [10, 20, 25, 50, 75][Math.floor(Math.random() * 5)];
+                const answer = Math.round(number * percent / 100);
+                
+                return {
+                    question: `${number}'nin %${percent}'i kaçtır?`,
+                    answer: answer,
+                    hint1: `${number} × ${percent}/100`,
+                    hint2: `Önce ${number}÷100'ü bulun, sonra ${percent} ile çarpın`,
+                    explanation: `%${percent} = ${percent}/100 olduğundan ${number}×${percent}÷100 = ${answer}`
+                };
+            },
+
+            // Üslü sayılar
+            exponents: (level) => {
+                const bases = level === 1 ? [2,3] : level === 2 ? [2,3,4,5] : [2,3,4,5,6];
+                const base = bases[Math.floor(Math.random() * bases.length)];
+                const exp = level === 1 ? Math.floor(Math.random() * 3) + 2 : Math.floor(Math.random() * 4) + 2;
+                const answer = Math.pow(base, exp);
+                
+                return {
+                    question: `${base}^${exp} = ?`,
+                    answer: answer,
+                    hint1: `${base}'ü ${exp} kere çarpın`,
+                    hint2: `${base} × ${base}${ exp > 2 ? ' × ...' : ''}`,
+                    explanation: `${base}^${exp} = ${'×'.repeat(exp-1).split('').map(() => base).join('×')} = ${answer}`
+                };
+            },
+
+            // Basit denklemler
+            equations: (level) => {
+                const max = level === 1 ? 20 : level === 2 ? 50 : 100;
+                const x = Math.floor(Math.random() * max) + 1;
+                const b = Math.floor(Math.random() * max) + 1;
+                const operations = [
+                    { q: `x + ${b} = ${x + b}`, a: x, h1: `${b}'yi sağdan sola geçirin`, h2: `x = ${x+b} - ${b}` },
+                    { q: `x - ${b} = ${x - b}`, a: x, h1: `${b}'yi sağa geçirin`, h2: `x = ${x-b} + ${b}` },
+                    { q: `${b} × x = ${b * x}`, a: x, h1: `Her iki tarafı ${b}'ye bölün`, h2: `x = ${b*x} ÷ ${b}` }
+                ];
+                const selected = operations[Math.floor(Math.random() * operations.length)];
+                
+                return {
+                    question: `${selected.q} denkleminde x kaçtır?`,
+                    answer: selected.a,
+                    hint1: selected.h1,
+                    hint2: selected.h2,
+                    explanation: `${selected.q} denkleminde x = ${selected.a}`
+                };
+            },
+
+            // Oran-orantı
+            ratio: (level) => {
+                const a = Math.floor(Math.random() * 10) + 2;
+                const b = Math.floor(Math.random() * 10) + 2;
+                const k = Math.floor(Math.random() * 5) + 2;
+                
+                return {
+                    question: `${a}/${b} = ${a*k}/x orantısında x kaçtır?`,
+                    answer: b * k,
+                    hint1: 'Çapraz çarpım yapın',
+                    hint2: `${a} × x = ${b} × ${a*k}`,
+                    explanation: `Çapraz çarpımdan: ${a}×x = ${b}×${a*k}, x = ${b*k}`
+                };
+            },
+
+            // Üçgenler
+            triangles: (level) => {
+                const a = Math.floor(Math.random() * 50) + 20;
+                const b = Math.floor(Math.random() * 50) + 20;
+                const c = 180 - a - b;
+                
+                return {
+                    question: `Bir üçgende iki açı ${a}° ve ${b}° ise üçüncü açı kaç derecedir?`,
+                    answer: c,
+                    hint1: 'Üçgenin iç açıları toplamı 180°',
+                    hint2: `180 - ${a} - ${b} = ?`,
+                    explanation: `Üçgenin iç açıları toplamı 180° olduğundan: 180-${a}-${b}=${c}°`
+                };
+            },
+
+            // Alan hesapları
+            area: (level) => {
+                const shapes = [
+                    {
+                        name: 'kare',
+                        side: Math.floor(Math.random() * 10) + 3,
+                        calc: (s) => s * s,
+                        formula: 'kenar × kenar'
+                    },
+                    {
+                        name: 'dikdörtgen',
+                        w: Math.floor(Math.random() * 10) + 3,
+                        h: Math.floor(Math.random() * 10) + 3,
+                        calc: (w, h) => w * h,
+                        formula: 'uzun kenar × kısa kenar'
+                    }
+                ];
+                
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                
+                if(shape.name === 'kare') {
+                    return {
+                        question: `Kenar uzunluğu ${shape.side} cm olan karenin alanı kaç cm²'dir?`,
+                        answer: shape.calc(shape.side),
+                        hint1: `Kare alanı = ${shape.formula}`,
+                        hint2: `${shape.side} × ${shape.side}`,
+                        explanation: `Kare alanı = ${shape.side}×${shape.side} = ${shape.calc(shape.side)} cm²`
+                    };
+                } else {
+                    return {
+                        question: `${shape.w} cm ve ${shape.h} cm kenarları olan dikdörtgenin alanı kaç cm²'dir?`,
+                        answer: shape.calc(shape.w, shape.h),
+                        hint1: `Dikdörtgen alanı = ${shape.formula}`,
+                        hint2: `${shape.w} × ${shape.h}`,
+                        explanation: `Dikdörtgen alanı = ${shape.w}×${shape.h} = ${shape.calc(shape.w, shape.h)} cm²`
+                    };
+                }
+            },
+
+            // Olasılık
+            probability: (level) => {
+                const total = level === 1 ? [4,5,6] : level === 2 ? [6,8,10] : [10,12,15];
+                const t = total[Math.floor(Math.random() * total.length)];
+                const favorable = Math.floor(Math.random() * (t-1)) + 1;
+                
+                return {
+                    question: `${t} toptan ${favorable}'i kırmızıdır. Rastgele bir top çektiğimizde kırmızı gelme olasılığının payı kaçtır?`,
+                    answer: favorable,
+                    hint1: 'Olasılık = İstenen durum / Tüm durumlar',
+                    hint2: `${favorable}/${t} kesrinin payı`,
+                    explanation: `Olasılık ${favorable}/${t} olduğundan pay ${favorable}'dir`
+                };
+            }
+        };
+
+        // EBOB hesaplama
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+
+        // Yeni soru üret
+        function generateQuestion(isBonus = false) {
+            isBonusQuestion = isBonus;
+            const generators = Object.keys(questionGenerators);
+            const randomGenerator = generators[Math.floor(Math.random() * generators.length)];
+            currentQuestion = questionGenerators[randomGenerator](difficulty);
+            
+            elements.questionText.textContent = currentQuestion.question;
+            
+            if(isBonus) {
+                elements.bonusBadge.innerHTML = '<span class="bonus-badge">⭐ BONUS SORU +3 PUAN</span>';
+            } else {
+                elements
